@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/sourcifyeth/ledger-clear-signing-test-runner
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build --target test -t runner-test .
+      - name: Lint
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src runner-test ruff check --no-cache .
+          docker run --rm -v "$PWD:/src:ro" -w /src runner-test ruff format --no-cache --check .
+      - name: Test
+        run: docker run --rm --network none runner-test
+
+  publish:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build and push
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          docker build -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" .
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push --all-tags "$IMAGE"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE:latest" >> "$GITHUB_STEP_SUMMARY"

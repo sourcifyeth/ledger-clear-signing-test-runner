@@ -1,0 +1,65 @@
+{
+  "descriptor": "eip712-Permit.json",
+  "dataProvider": {
+    "addressNames": {
+      "0x5555555555555555555555555555555555555555": "Router (v2)"
+    }
+  },
+  "tests": [
+    {
+      "description": "a name and a date",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "Permit": [
+            {
+              "name": "spender",
+              "type": "address"
+            },
+            {
+              "name": "deadline",
+              "type": "uint256"
+            }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": {
+          "name": "Vault",
+          "chainId": 1,
+          "verifyingContract": "0x1111111111111111111111111111111111111111"
+        },
+        "message": {
+          "spender": "0x5555555555555555555555555555555555555555",
+          "deadline": 1767225600
+        }
+      },
+      "expected": {
+        "intent": "Permit",
+        "owner": "Test Owner",
+        "fields": [
+          {
+            "label": "Spender",
+            "value": "Router (v2)"
+          },
+          {
+            "label": "Deadline",
+            "value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}

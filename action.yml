@@ -1,0 +1,43 @@
+name: Run Ledger clear-signing tests
+description: Run ERC-7730 test files on the Ledger emulator. Write one results.json for each descriptor, and the screens.
+
+inputs:
+  test-matrix:
+    description: JSON array of the descriptors to test. Each entry has entity, descriptor_name and test_file.
+    required: true
+  registry-root:
+    description: Absolute path of the registry checkout. The test_file paths are relative to it.
+    required: true
+  output-dir:
+    description: Absolute path of the folder for <entity>__<descriptor>.json and screens/.
+    required: true
+  model:
+    description: The Ledger model, flex, stax or apex_p (Nano Gen5).
+    default: flex
+  image:
+    description: The Docker image of the runner. Use a digest to pin it.
+    default: ghcr.io/sourcifyeth/ledger-clear-signing-test-runner:latest
+outputs:
+  results-dir:
+    description: The folder with the results and the screens.
+    value: ${{ inputs.output-dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Run tests
+      shell: bash
+      env:
+        TEST_MATRIX: ${{ inputs.test-matrix }}
+        REGISTRY_ROOT: ${{ inputs.registry-root }}
+        OUTPUT_DIR: ${{ inputs.output-dir }}
+        MODEL: ${{ inputs.model }}
+        IMAGE: ${{ inputs.image }}
+      run: |
+        mkdir -p "$OUTPUT_DIR"
+        # A file that the runner cannot read must not stop the job.
+        docker run --rm --network none --user "$(id -u):$(id -g)" \
+          -v "$REGISTRY_ROOT:/registry:ro" -v "$OUTPUT_DIR:/output" \
+          "$IMAGE" matrix "$TEST_MATRIX" --registry-root /registry \
+          --output-dir /output --screens /output/screens --model "$MODEL" --verbose ||
+          echo "::error::The Ledger runner exited with status $?"

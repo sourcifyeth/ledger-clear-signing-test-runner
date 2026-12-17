@@ -1,0 +1,96 @@
+{
+  "$schema": "https://eips.ethereum.org/assets/eip-7730/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Test Vault",
+    "contract": {
+      "deployments": [
+        {
+          "chainId": 1,
+          "address": "0x1111111111111111111111111111111111111111"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Test Owner",
+    "contractName": "Vault"
+  },
+  "display": {
+    "formats": {
+      "lock(address token,uint256 amount,address[] receivers)": {
+        "intent": "Lock tokens",
+        "fields": [
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "token"
+            }
+          },
+          {
+            "path": "receivers.[]",
+            "label": "Receivers",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "contract"
+              ]
+            }
+          }
+        ]
+      },
+      "pick(uint256 id)": {
+        "intent": "Pick",
+        "fields": [
+          {
+            "path": "id",
+            "label": "Time",
+            "format": "date",
+            "params": {
+              "encoding": "timestamp"
+            },
+            "visible": {
+              "ifNotIn": [
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "run(address target,bytes data)": {
+        "intent": "Run a call",
+        "fields": [
+          {
+            "path": "target",
+            "label": "Target",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "contract"
+              ]
+            }
+          },
+          {
+            "path": "data",
+            "label": "Call",
+            "format": "calldata",
+            "params": {
+              "calleePath": "target"
+            }
+          }
+        ]
+      },
+      "note(bytes text)": {
+        "intent": "Write a note",
+        "fields": [
+          {
+            "path": "text",
+            "label": "A label that is longer than the screen",
+            "format": "raw"
+          }
+        ]
+      }
+    }
+  }
+}

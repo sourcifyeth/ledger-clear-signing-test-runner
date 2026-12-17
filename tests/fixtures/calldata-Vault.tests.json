@@ -1,0 +1,150 @@
+{
+  "descriptor": "calldata-Vault.json",
+  "dataProvider": {
+    "tokens": {
+      "0x2222222222222222222222222222222222222222": {
+        "symbol": "TST",
+        "decimals": 6,
+        "name": "Test Token"
+      }
+    }
+  },
+  "tests": [
+    {
+      "description": "a token amount and an array",
+      "rawTx": "0x02f8ee0180843b9aca008502540be400830186a094111111111111111111111111111111111111111180b8c46a00887a00000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000059682f000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000200000000000000000000000033333333333333333333333333333333333333330000000000000000000000004444444444444444444444444444444444444444c0",
+      "expected": {
+        "intent": "Lock tokens",
+        "owner": "Test Owner",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "1500 TST"
+          },
+          {
+            "label": "Receivers",
+            "value": "0x3333333333333333333333333333333333333333"
+          },
+          {
+            "label": "Receivers",
+            "value": "0x4444444444444444444444444444444444444444"
+          }
+        ]
+      }
+    },
+    {
+      "description": "a wrong expected value",
+      "rawTx": "0x02f8ee0180843b9aca008502540be400830186a094111111111111111111111111111111111111111180b8c46a00887a00000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000059682f000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000200000000000000000000000033333333333333333333333333333333333333330000000000000000000000004444444444444444444444444444444444444444c0",
+      "expected": {
+        "intent": "Lock tokens",
+        "owner": "Test Owner",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "1501 TST"
+          },
+          {
+            "label": "Receivers",
+            "value": "0x3333333333333333333333333333333333333333"
+          },
+          {
+            "label": "Receivers",
+            "value": "0x4444444444444444444444444444444444444444"
+          }
+        ]
+      }
+    },
+    {
+      "description": "another contract does not match",
+      "rawTx": "0x02f8ae0180843b9aca008502540be400830186a094555555555555555555555555555555555555555580b8846a00887a0000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "match": false
+      }
+    },
+    {
+      "description": "a format that the converter does not support",
+      "rawTx": "0x02f84d0180843b9aca008502540be400830186a094111111111111111111111111111111111111111180a47701ea4a0000000000000000000000000000000000000000000000000000000000000007c0",
+      "expected": {
+        "intent": "Pick",
+        "owner": "Test Owner",
+        "fields": []
+      }
+    },
+    {
+      "description": "a nested call",
+      "rawTx": "0x02f901560180843b9aca008502540be400830186a094111111111111111111111111111111111111111187038d7ea4c68000b90124a3d6bde90000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a46a00887a00000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000059682f0000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Run a call",
+        "owner": "Test Owner",
+        "fields": [
+          {
+            "label": "Target",
+            "value": "0x1111111111111111111111111111111111111111"
+          },
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Lock tokens",
+              "owner": "Test Owner",
+              "fields": [
+                {
+                  "label": "Amount",
+                  "value": "1500 TST"
+                },
+                {
+                  "label": "Receivers",
+                  "value": "0x3333333333333333333333333333333333333333"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "a nested call without a descriptor",
+      "rawTx": "0x02f9014f0180843b9aca008502540be400830186a094111111111111111111111111111111111111111180b90124a3d6bde90000000000000000000000006666666666666666666666666666666666666666000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a46a00887a00000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000059682f0000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Run a call",
+        "owner": "Test Owner",
+        "fields": [
+          {
+            "label": "Target",
+            "value": "0x6666666666666666666666666666666666666666"
+          },
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Lock tokens",
+              "owner": "Test Owner",
+              "fields": [
+                {
+                  "label": "Amount",
+                  "value": "1500 TST"
+                },
+                {
+                  "label": "Receivers",
+                  "value": "0x3333333333333333333333333333333333333333"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "a long value and a long label",
+      "rawTx": "0x02f901af0180843b9aca008502540be400830186a094111111111111111111111111111111111111111180b901844bc007c30000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012cabababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab0000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Write a note",
+        "owner": "Test Owner",
+        "fields": [
+          {
+            "label": "A label that is longer than the screen",
+            "value": "0xabababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+          }
+        ]
+      }
+    }
+  ]
+}
